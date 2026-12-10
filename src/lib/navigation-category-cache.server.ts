@@ -88,7 +88,7 @@ export async function getNavigationCategories(
         return cached.categories;
     }
 
-    logger.info('navigation-category-cache: fetching from SCAPI', { cacheKey, rootCategoryId, source });
+    logger.info('navigation-category-cache: fetching from SCAPI', { cacheKey, source });
 
     // Fetch root with immediate children (depth 1)
     const root = await fetchCategory(context, rootCategoryId, 1, {
@@ -119,10 +119,6 @@ export async function getNavigationCategories(
 
     const categories = flattenTree(mergedL1, '');
     cache.set(cacheKey, { categories, fetchedAt: Date.now() });
-    logger.info('navigation-category-cache: cache populated', {
-        cacheKey,
-        categoryCount: categories.length,
-        categories: categories.map((c) => `${c.id}: ${c.label}`),
-    });
+    logger.info('navigation-category-cache: cache populated', { cacheKey, categoryCount: categories.length });
     return categories;
 }

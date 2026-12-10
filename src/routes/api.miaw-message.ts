@@ -42,7 +42,7 @@ export async function action({ request, context }: Route.ActionArgs) {
         return data({ error: 'Shopper agent not configured' }, { status: 503 });
     }
 
-    const body = (await request.json()) as { id?: string; text?: string };
+    const body = (await request.json()) as { id?: string; text?: string; currentCategoryId?: string };
     if (!body.id || !body.text?.trim()) {
         return data({ error: 'Missing id or text' }, { status: 400 });
     }
@@ -69,7 +69,7 @@ export async function action({ request, context }: Route.ActionArgs) {
             }
         ),
         getNavigationCategories(context, 'miaw-message')
-            .then((cats) => detectNavigationIntent(body.text!.trim(), cats, seoUrlContext))
+            .then((cats) => detectNavigationIntent(body.text!.trim(), cats, seoUrlContext, body.currentCategoryId))
             .catch(() => null),
     ]);
 
