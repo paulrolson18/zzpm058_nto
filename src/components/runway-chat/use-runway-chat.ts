@@ -15,7 +15,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useFetcher } from 'react-router';
+import { useFetcher, useLocation } from 'react-router';
 import { useMiawEvents } from '@/hooks/use-miaw-events';
 import { parseStructuredResponse } from './parse-response';
 import { useNavigate } from '@/hooks/use-navigate';
@@ -284,6 +284,8 @@ export function useRunwayChat({
     });
 
     // ── Outbound message ────────────────────────────────────────────────────
+    const { pathname } = useLocation();
+
     const sendMessage = useCallback(
         (text: string) => {
             if (!text.trim() || !isSessionReady) return;
@@ -294,13 +296,16 @@ export function useRunwayChat({
             // Optimistic bubble — shown immediately
             setMessages((prev) => [...prev, { id, role: 'user', text: text.trim(), timestamp: new Date() }]);
 
-            void messageFetcher.submit(JSON.stringify({ id, text: text.trim() }), {
-                method: 'POST',
-                action: messageEndpoint,
-                encType: 'application/json',
-            });
+            // Extract the category ID from paths like /site/locale/c/men-jackets-rainwear
+            const categoryMatch = pathname.match(/\/c\/([^/?#]+)/);
+            const currentCategoryId = categoryMatch?.[1];
+
+            void messageFetcher.submit(
+                JSON.stringify({ id, text: text.trim(), ...(currentCategoryId ? { currentCategoryId } : {}) }),
+                { method: 'POST', action: messageEndpoint, encType: 'application/json' }
+            );
         },
-        [isSessionReady, messageEndpoint, messageFetcher]
+        [isSessionReady, messageEndpoint, messageFetcher, pathname]
     );
 
     // ── Session retry ───────────────────────────────────────────────────────
